@@ -1,6 +1,0 @@
-{% extends "base.html" %}{% block title %}Hall details{% endblock %}{% block body %}
-<section class="card narrow"><h1>Hall details</h1><form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<label>Hall name<input name="hall_name" value="{{ s.hall_name }}" required></label><label>Tagline<input name="tagline" value="{{ s.tagline }}"></label>
-<label>Address<input name="address" value="{{ s.address }}"></label><label>Contact phone<input name="phone" value="{{ s.phone }}"></label>
-<label>Capacity (guests)<input name="capacity" inputmode="numeric" value="{{ s.capacity }}"></label>
-<label>Hall rules<textarea name="rules" rows="5">{{ s.rules }}</textarea></label><button class="btn">Save</button></form></section>{% endblock %}
