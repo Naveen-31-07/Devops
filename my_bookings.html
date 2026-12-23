@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<h1>My bookings</h1>
+{% for b in rows %}<article class="card row"><div><b>{{ b.event }}</b><br><span class="mute">{{ b.day.strftime('%d %b %Y') }}, {{ b.span }} · {{ b.guests }} guests · Ref #{{ b.id }}</span></div>
+<div><span class="badge {{ b.status }}">{{ b.status }}</span>
+{% if b.status in ['Pending','Approved'] and b.day >= today %}<form method="post" action="{{ url_for('main.cancel', bid=b.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">Cancel</button></form>{% endif %}</div></article>
+{% else %}<p class="card">No bookings yet. <a href="{{ url_for('main.home') }}">Pick a date</a>.</p>{% endfor %}{% endblock %}

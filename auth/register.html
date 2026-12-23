@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Register{% endblock %}{% block body %}
+<section class="card narrow"><h1>Create account</h1>
+{% if errors %}<ul class="note err" role="alert">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Full name<input name="name" value="{{ f.get('name','') }}" autocomplete="name" required></label>
+<label>Email<input type="email" name="email" value="{{ f.get('email','') }}" autocomplete="email" required></label>
+<label>Mobile number<input type="tel" name="phone" value="{{ f.get('phone','') }}" autocomplete="tel" placeholder="10 digits" required></label>
+<label>Password (8+ characters)<input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
+<label>Confirm password<input type="password" name="confirm" minlength="8" autocomplete="new-password" required></label>
+<div class="captcha"><img id="cap" src="{{ url_for('auth.captcha_png') }}?v={{ nonce }}" width="190" height="64" alt="Captcha image with 5 letters and numbers">
+<button type="button" id="recap" class="link">New image</button></div>
+<label>Type the characters shown<input name="captcha" maxlength="5" autocomplete="off" autocapitalize="characters" required></label>
+<button class="btn">Register</button></form><p class="mute">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p></section>{% endblock %}
