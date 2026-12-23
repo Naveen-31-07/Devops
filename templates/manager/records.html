@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Records{% endblock %}{% block body %}<h1>Records</h1>
+<form class="bar" method="get"><input name="q" placeholder="Name, phone, event or date" value="{{ request.args.get('q','') }}">
+<select name="status"><option value="">All</option>{% for s in ['Pending','Approved','Rejected','Cancelled','Maintenance'] %}<option {{ 'selected' if request.args.get('status') == s }}>{{ s }}</option>{% endfor %}</select>
+<button class="btn sm">Search</button><a class="btn sm ghost" href="{{ url_for('manager.export', q=request.args.get('q',''), status=request.args.get('status','')) }}">Export CSV</a></form>
+<div class="scroll"><table class="list"><tr><th>Ref</th><th>Booked by</th><th>Event</th><th>When</th><th>Status</th><th>Payment</th></tr>
+{% for b in page.items %}<tr><td>{{ b.id }}</td><td>{{ b.contact_name }}<br><span class="mute">{{ b.contact_phone }}</span></td><td>{{ b.event }}</td><td>{{ b.day }}<br>{{ b.span }}</td><td><span class="badge {{ b.status }}">{{ b.status }}</span></td>
+<td><form method="post" action="{{ url_for('manager.payment', bid=b.id) }}" class="bar"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="number" name="amount" min="0" value="{{ b.amount }}" aria-label="Amount">
+<select name="payment" aria-label="Payment">{% for p in payments %}<option {{ 'selected' if p == b.payment }}>{{ p }}</option>{% endfor %}</select><button class="btn sm ghost">Save</button></form></td></tr>
+{% else %}<tr><td colspan="6">No records found.</td></tr>{% endfor %}</table></div>
+<p class="bar">{% if page.has_prev %}<a class="btn sm ghost" href="{{ url_for('manager.records', page=page.prev_num, q=request.args.get('q',''), status=request.args.get('status','')) }}">Newer</a>{% endif %}
+{% if page.has_next %}<a class="btn sm ghost" href="{{ url_for('manager.records', page=page.next_num, q=request.args.get('q',''), status=request.args.get('status','')) }}">Older</a>{% endif %}</p>{% endblock %}
