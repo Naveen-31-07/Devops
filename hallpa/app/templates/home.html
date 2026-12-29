@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block body %}
+<section class="hero"><span class="eyebrow">Online hall booking</span>
+<h1>Book the hall, <em>no phone calls</em></h1><p>{{ hall.tagline }}</p>
+<div class="acts"><a class="btn" href="#calendar">Check availability</a>
+{% if current_user.is_authenticated %}<a class="btn ghost" href="{{ url_for('main.my_bookings') }}">My bookings</a>{% else %}<a class="btn ghost" href="{{ url_for('auth.login') }}">Already have an account? Sign in</a>{% endif %}</div></section>
+<div class="stats">{% if hall.capacity %}<div class="card"><b>{{ hall.capacity }}</b>Guest capacity</div>{% endif %}<div class="card"><b>{{ upcoming }}</b>Upcoming events</div><div class="card"><b>24/7</b>Online requests</div><div class="card"><b>Free</b>For residents</div></div>
+<div class="steps"><div class="card"><div class="num">1</div><h3>See what is free</h3><p class="mute">The calendar shows booked and maintenance times live.</p></div>
+<div class="card"><div class="num">2</div><h3>Send a request</h3><p class="mute">Pick a date and time. Overlaps are blocked automatically.</p></div>
+<div class="card"><div class="num">3</div><h3>Get confirmation</h3><p class="mute">Track the manager's decision under My bookings.</p></div></div>
+<div class="two" id="calendar"><section class="card"><div class="bar"><a class="btn sm ghost" href="?month={{ prev.strftime('%Y-%m') }}">&lsaquo;</a>
+<h2>{{ first.strftime('%B %Y') }}</h2><a class="btn sm ghost" href="?month={{ nxt.strftime('%Y-%m') }}">&rsaquo;</a></div>
+<div class="scroll"><table class="cal"><tr>{% for d in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<th>{{ d }}</th>{% endfor %}</tr>
+{% for w in weeks %}<tr>{% for d in w %}<td data-date="{{ d.isoformat() }}" class="{{ 'out' if d.month != first.month }} {{ 'past' if d < today }} {{ 'today' if d == today }}">
+<b>{{ d.day }}</b>{% for b in busy.get(d, []) %}<span class="chip {{ b.status }}">{{ b.span }}</span>{% endfor %}</td>{% endfor %}</tr>{% endfor %}</table></div>
+<p class="mute"><span class="chip Approved">Booked</span> <span class="chip Maintenance">Maintenance</span> Click a date to start a request.</p></section>
+<section class="card">{% if current_user.is_authenticated %}<h2>Request a booking</h2>
+<form method="post" action="{{ url_for('main.book') }}" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Event<input name="event" maxlength="80" placeholder="Wedding, meeting, workshop" required></label>
+<label>Date<input type="date" id="day" name="day" min="{{ today }}" required></label>
+<div class="pair"><label>From<input type="time" name="start" required></label><label>To<input type="time" name="end" required></label></div>
+<label>Expected guests<input type="number" name="guests" min="1" required></label><button class="btn">Send request</button></form>
+{% else %}<h2>Book the hall</h2><p>Create a free account to send booking requests and track their status.</p>
+<a class="btn" href="{{ url_for('auth.login') }}">Log in</a>{% endif %}
+{% if hall.rules %}<h3>Hall rules</h3><p class="mute pre">{{ hall.rules }}</p>{% endif %}</section></div>{% endblock %}
